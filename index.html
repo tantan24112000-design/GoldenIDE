@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOLDEN CODE IDE</title>
+    <link rel="icon" type="image/png" href="LOGO.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #B8960C;
+            --gold-dim: #8B7500;
+            --black: #0A0A0A;
+            --bg1: #111;
+            --bg2: #161616;
+            --bg3: #1A1A1A;
+            --border: #252525;
+            --text: #CCC;
+            --text-dim: #666;
+            --danger: #C44;
+            --success: #5A5;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--gold);
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* PARTICLES */
+        #particles-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #typing-fx-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        /* TOP BAR */
+        .topbar {
+            position: relative;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            height: 40px;
+            background: var(--bg1);
+            border-bottom: 1px solid var(--border);
+            padding: 0 10px;
+            user-select: none;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 20px;
+        }
+
+        .logo-area img {
+            width: 22px; height: 22px;
+            border-radius: 4px;
+        }
+
+        .logo-area .brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+
+        .menu-bar {
+            display: flex;
+            gap: 0;
+        }
+
+        .menu-item {
+            position: relative;
+            padding: 0 12px;
+            height: 40px;
+            line-height: 40px;
+            font-size: 12px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: var(--bg3);
+            color: var(--gold);
+        }
+
+        .menu-item .dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            min-width: 220px;
+            padding: 4px 0;
+            z-index: 9999;
+        }
+
+        .menu-item:hover .dropdown {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 7px 14px;
+            font-size: 12px;
+            color: #AAA;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 215, 0, 0.08);
+            color: var(--gold);
+        }
+
+        .dropdown-item .shortcut {
+            color: #555;
+            font-size: 10px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 3px 0;
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .topbar-btn {
+            height: 28px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            color: #888;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .topbar-btn:hover {
+            background: var(--bg3);
+            color: var(--gold);
+        }
+
+        .run-btn {
+            background: var(--gold-dark);
+            color: var(--black);
+            font-weight: 700;
+            font-size: 11px;
+            gap: 5px;
+        }
+
+        .run-btn:hover {
+            background: var(--gold);
+        }
+
+        /* TABS */
+        .tabs-bar {
+            position: relative;
+            z-index: 90;
+            display: flex;
+            align-items: end;
+            height: 34px;
+            background: #0D0D0D;
+            border-bottom: 1px solid var(--border);
+            padding: 0 6px;
+            overflow-x: auto;
+            gap: 1px;
+        }
+
+        .tabs-bar::-webkit-scrollbar { height: 0; }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 14px;
+            height: 30px;
+            font-size: 11px;
+            color: #666;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: var(--bg1);
+            color: var(--gold);
+            border-color: var(--border);
+        }
+
+        .tab:hover:not(.active) {
+            color: #AAA;
+        }
+
+        .tab .tab-close {
+            font-size: 13px;
+            opacity: 0;
+            width: 16px; height: 16px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 2px;
+        }
+
+        .tab:hover .tab-close { opacity: 0.5; }
+        .tab .tab-close:hover { opacity: 1; color: var(--danger); }
+
+        .tab-add {
+            width: 26px; height: 26px;
+            display: flex; align-items: center; justify-content: center;
+            color: #444; cursor: pointer; font-size: 15px;
+        }
+
+        .tab-add:hover { color: var(--gold); }
+
+        /* MAIN */
+        .main-container {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            height: calc(100vh - 40px - 34px - 24px);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 42px;
+            background: #0D0D0D;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px 0;
+            gap: 2px;
+        }
+
+        .sidebar-icon {
+            width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: #555;
+            font-size: 13px;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .sidebar-icon:hover { color: var(--gold); background: rgba(255,215,0,0.05); }
+
+        .sidebar-icon.active {
+            color: var(--gold);
+        }
+
+        .sidebar-icon.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 6px; bottom: 6px;
+            width: 2px;
+            background: var(--gold);
+        }
+
+        .sidebar-spacer { flex: 1; }
+
+        /* FILE EXPLORER */
+        .file-explorer {
+            width: 200px;
+            background: var(--bg1);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: width 0.2s;
+        }
+
+        .file-explorer.collapsed { width: 0; border: none; }
+
+        .explorer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #666;
+        }
+
+        .explorer-actions { display: flex; gap: 6px; }
+
+        .explorer-actions span {
+            cursor: pointer;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .explorer-actions span:hover { color: var(--gold); }
+
+        .file-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2px 0;
+        }
+
+        .file-tree::-webkit-scrollbar { width: 3px; }
+        .file-tree::-webkit-scrollbar-thumb { background: #333; }
+
+        .tree-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            font-size: 11px;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .tree-item:hover { background: rgba(255,215,0,0.03); color: #CCC; }
+        .tree-item.active { color: var(--gold); background: rgba(255,215,0,0.06); }
+
+        .tree-item .icon { font-size: 11px; width: 14px; text-align: center; }
+        .tree-item.folder .icon { color: var(--gold-dim); }
+        .tree-item.html .icon { color: #C64; }
+        .tree-item.css .icon { color: #49B; }
+        .tree-item.js .icon { color: var(--gold-dim); }
+
+        .tree-indent { padding-left: 16px; }
+
+        /* EDITOR AREA */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .editor-wrapper {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .code-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            position: relative;
+        }
+
+        .code-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 8px;
+            height: 28px;
+            background: #0D0D0D;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-panel-tab {
+            padding: 3px 10px;
+            font-size: 10px;
+            color: #555;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .code-panel-tab.active {
+            color: var(--gold);
+            background: rgba(255,215,0,0.06);
+        }
+
+        /* CODE EDITOR */
+        .code-editor-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .line-numbers {
+            width: 44px;
+            background: #0C0C0C;
+            border-right: 1px solid #1A1A1A;
+            padding: 10px 0;
+            text-align: right;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #333;
+            overflow: hidden;
+            user-select: none;
+            padding-right: 10px;
+        }
+
+        .line-numbers .active-line { color: var(--gold-dim); }
+
+        .code-editor {
+            flex: 1;
+            background: var(--bg1);
+            border: none;
+            outline: none;
+            color: #CCC;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            padding: 10px 14px;
+            resize: none;
+            tab-size: 2;
+            white-space: pre;
+            overflow: auto;
+            caret-color: var(--gold);
+        }
+
+        .code-editor::-webkit-scrollbar { width: 6px; height: 6px; }
+        .code-editor::-webkit-scrollbar-track { background: var(--bg1); }
+        .code-editor::-webkit-scrollbar-thumb { background: #2A2A2A; }
+        .code-editor::selection { background: rgba(255,215,0,0.12); }
+
+        /* MINIMAP */
+        .minimap {
+            width: 50px;
+            background: #0C0C0C;
+            border-left: 1px solid #1A1A1A;
+            overflow: hidden;
+        }
+
+        .minimap canvas { width: 100%; height: 100%; }
+
+        /* RESIZER */
+        .resizer {
+            width: 3px;
+            cursor: col-resize;
+            background: var(--border);
+            z-index: 20;
+        }
+
+        .resizer:hover, .resizer.active { background: var(--gold-dark); }
+
+        /* PREVIEW */
+        .preview-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: #0D0D0D;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 10px;
+            background: #0D0D0D;
+            border-bottom: 1px solid var(--border);
+            gap: 8px;
+        }
+
+        .preview-header .title {
+            font-size: 11px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-header .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .preview-url {
+            flex: 1;
+            height: 22px;
+            background: #1A1A1A;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 0 8px;
+            font-size: 10px;
+            color: #555;
+            display: flex;
+            align-items: center;
+        }
+
+        .preview-actions { display: flex; gap: 2px; }
+
+        .preview-actions button {
+            background: none;
+            border: 1px solid var(--border);
+            color: #555;
+            cursor: pointer;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-family: inherit;
+        }
+
+        .preview-actions button:hover,
+        .preview-actions button.active {
+            color: var(--gold);
+            border-color: var(--gold-dark);
+        }
+
+        .preview-frame-wrap {
+            flex: 1;
+            overflow: hidden;
+            background: #080808;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-frame-wrap iframe {
+            border: none;
+            background: white;
+        }
+
+        .preview-frame-wrap.desktop iframe { width: 100%; height: 100%; }
+
+        .preview-frame-wrap.tablet iframe {
+            width: 768px; height: 100%;
+            border: 1px solid var(--border);
+        }
+
+        .preview-frame-wrap.mobile iframe {
+            width: 375px; height: 667px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        /* CONSOLE */
+        .console-panel {
+            position: relative;
+            z-index: 10;
+            height: 0;
+            background: #0D0D0D;
+            border-top: 1px solid var(--border);
+            overflow: hidden;
+            transition: height 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .console-panel.open { height: 160px; }
+
+        .console-header {
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-bottom: 1px solid #1A1A1A;
+            gap: 6px;
+        }
+
+        .console-tab {
+            padding: 3px 10px;
+            font-size: 10px;
+            color: #555;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .console-tab.active { color: var(--gold); background: rgba(255,215,0,0.06); }
+
+        .console-clear {
+            margin-left: auto;
+            cursor: pointer;
+            color: #555;
+            font-size: 11px;
+            padding: 3px 6px;
+        }
+
+        .console-clear:hover { color: var(--gold); }
+
+        .console-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+
+        .console-body::-webkit-scrollbar { width: 3px; }
+        .console-body::-webkit-scrollbar-thumb { background: #333; }
+
+        .console-log {
+            padding: 2px 0;
+            border-bottom: 1px solid #111;
+            display: flex;
+            gap: 8px;
+            color: #888;
+        }
+
+        .console-log.info { color: #68A; }
+        .console-log.warn { color: #A85; }
+        .console-log.error { color: #C55; }
+        .console-log.success { color: #5A5; }
+
+        .console-log .time { color: #333; font-size: 10px; min-width: 60px; }
+
+        /* BOTTOM BAR */
+        .bottombar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            height: 24px;
+            background: var(--gold-dark);
+            padding: 0 10px;
+            font-size: 10px;
+            color: var(--black);
+            font-weight: 700;
+        }
+
+        .bottombar .left, .bottombar .right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bottombar .right { margin-left: auto; }
+
+        .bottombar .item {
+            cursor: default;
+            padding: 0 3px;
+        }
+
+        /* AUTOCOMPLETE */
+        .autocomplete {
+            display: none;
+            position: absolute;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            min-width: 240px;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 500;
+            padding: 3px;
+        }
+
+        .autocomplete::-webkit-scrollbar { width: 3px; }
+        .autocomplete::-webkit-scrollbar-thumb { background: #333; }
+
+        .autocomplete-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .autocomplete-item:hover, .autocomplete-item.selected {
+            background: rgba(255,215,0,0.06);
+        }
+
+        .autocomplete-item .badge {
+            font-size: 9px;
+            padding: 1px 5px;
+            border-radius: 2px;
+            font-weight: 700;
+        }
+
+        .autocomplete-item .badge.tag { background: #2A1A1A; color: #C64; }
+        .autocomplete-item .badge.prop { background: #1A2A2A; color: #49B; }
+        .autocomplete-item .badge.func { background: #2A2A1A; color: var(--gold-dim); }
+
+        .autocomplete-item .label { color: #CCC; flex: 1; }
+        .autocomplete-item .detail { color: #444; font-size: 9px; }
+
+        /* COMMAND PALETTE */
+        .cmd-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            justify-content: center;
+            padding-top: 80px;
+        }
+
+        .cmd-overlay.show { display: flex; }
+
+        .cmd-box {
+            width: 480px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            max-height: 350px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cmd-box input {
+            width: 100%;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            outline: none;
+            color: var(--gold);
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .cmd-box input::placeholder { color: #444; }
+
+        .cmd-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .cmd-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #AAA;
+        }
+
+        .cmd-item:hover { background: rgba(255,215,0,0.05); color: var(--gold); }
+
+        .cmd-item .keys {
+            margin-left: auto;
+            font-size: 10px;
+            color: #444;
+        }
+
+        .cmd-item .keys kbd {
+            background: #222;
+            padding: 1px 5px;
+            border-radius: 2px;
+            font-family: inherit;
+        }
+
+        /* SETTINGS */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 100000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            width: 420px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            color: var(--gold);
+        }
+
+        .modal-close {
+            cursor: pointer;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .modal-close:hover { color: var(--danger); }
+
+        .modal-body { padding: 16px 20px; }
+
+        .setting-group { margin-bottom: 16px; }
+
+        .setting-group label {
+            display: block;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .setting-group select, .setting-group input[type="number"] {
+            width: 100%;
+            padding: 6px 10px;
+            background: var(--bg1);
+            border: 1px solid var(--border);
+            color: #CCC;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .setting-group select:focus, .setting-group input[type="number"]:focus {
+            border-color: var(--gold-dark);
+        }
+
+        .setting-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #1A1A1A;
+        }
+
+        .setting-toggle span { font-size: 12px; color: #AAA; }
+
+        .toggle-sw {
+            width: 34px; height: 18px;
+            background: #333;
+            border-radius: 9px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .toggle-sw.on { background: var(--gold-dark); }
+
+        .toggle-sw::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 14px; height: 14px;
+            background: #DDD;
+            border-radius: 50%;
+            transition: left 0.2s;
+        }
+
+        .toggle-sw.on::after { left: 18px; }
+
+        /* SNIPPET PANEL */
+        .snippet-panel {
+            display: none;
+            position: absolute;
+            right: 8px; top: 44px;
+            width: 260px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            z-index: 500;
+            padding: 12px;
+        }
+
+        .snippet-panel.show { display: block; }
+
+        .snippet-panel h4 {
+            color: var(--gold-dim);
+            font-size: 11px;
+            margin-bottom: 10px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .snippet-item {
+            padding: 6px 8px;
+            background: var(--bg1);
+            margin-bottom: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            color: #888;
+            border: 1px solid transparent;
+        }
+
+        .snippet-item:hover { border-color: var(--gold-dark); color: var(--gold); }
+
+        .snippet-item .snippet-title { font-weight: 700; margin-bottom: 1px; }
+        .snippet-item .snippet-desc { font-size: 9px; color: #444; }
+
+        /* WELCOME */
+        .welcome-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: var(--bg1);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-content img {
+            width: 48px; height: 48px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .welcome-content h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        .welcome-content p { color: #555; font-size: 12px; margin-bottom: 20px; }
+
+        .welcome-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            max-width: 360px;
+        }
+
+        .welcome-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            font-size: 11px;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .welcome-btn:hover { border-color: var(--gold-dark); color: var(--gold); }
+
+        .welcome-btn kbd {
+            margin-left: auto;
+            background: #1A1A1A;
+            padding: 1px 5px;
+            font-size: 9px;
+            color: #444;
+            font-family: inherit;
+        }
+
+        /* SPLASH */
+        .splash {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--black);
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s;
+        }
+
+        .splash.hide { opacity: 0; pointer-events: none; }
+
+        .splash img {
+            width: 56px; height: 56px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .splash .brand-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--gold);
+            margin-bottom: 24px;
+            letter-spacing: 3px;
+        }
+
+        .splash .loader {
+            width: 160px; height: 2px;
+            background: #222;
+            overflow: hidden;
+        }
+
+        .splash .loader-bar {
+            height: 100%;
+            background: var(--gold-dark);
+            animation: loading 1.4s ease-in-out forwards;
+        }
+
+        @keyframes loading { from { width: 0; } to { width: 100%; } }
+
+        .splash .version { margin-top: 10px; font-size: 10px; color: #333; }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            bottom: 36px; right: 16px;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toast {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            font-size: 11px;
+            color: #CCC;
+            animation: toastIn 0.25s ease;
+            min-width: 200px;
+        }
+
+        .toast.gold { border-left: 2px solid var(--gold-dark); color: var(--gold); }
+        .toast.ok { border-left: 2px solid var(--success); }
+        .toast.err { border-left: 2px solid var(--danger); }
+
+        @keyframes toastIn {
+            from { transform: translateX(60px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* CURSOR TRAIL */
+        .cursor-dot {
+            position: fixed;
+            width: 4px; height: 4px;
+            background: var(--gold-dark);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SPLASH -->
+    <div class="splash" id="splash">
+        <img src="LOGO.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="brand-text">GOLDEN CODE</div>
+        <div class="loader"><div class="loader-bar"></div></div>
+        <div class="version">v2.0 Professional</div>
+    </div>
+
+    <canvas id="particles-canvas"></canvas>
+    <canvas id="typing-fx-canvas"></canvas>
+
+    <div class="cursor-dot" id="cd0"></div>
+    <div class="cursor-dot" id="cd1"></div>
+    <div class="cursor-dot" id="cd2"></div>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="logo-area">
+            <img src="LOGO.png" alt="G" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect fill=%22%23B8960C%22 width=%2232%22 height=%2232%22 rx=%224%22/><text x=%2216%22 y=%2223%22 text-anchor=%22middle%22 font-size=%2218%22 font-weight=%22bold%22 fill=%22%23000%22>G</text></svg>'">
+            <span class="brand">GOLDEN CODE</span>
+        </div>
+        <div class="menu-bar">
+            <div class="menu-item">
+                File
+                <div class="dropdown">
+                    <div class="dropdown-item" onclick="newFile()">New File <span class="shortcut">Ctrl+N</span></div>
+                    <div class="dropdown-item" onclick="openFileDialog()">Open File <span class="shortcut">Ctrl+O</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="saveFile()">Save <span class="shortcut">Ctrl+S</span></div>
+                    <div class="dropdown-item" onclick="saveAs()">Save As... <span class="shortcut">Ctrl+Shift+S</span></div>
+                    <div class="dropdown-item" onclick="exportProject()">Export Project</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="openSettings()">Settings <span class="shortcut">Ctrl+,</span></div>
+                </div>
+            </div>
+            <div class="menu-item">
+                Edit
+                <div class="dropdown">
+                    <div class="dropdown-item" onclick="doUndo()">Undo <span class="shortcut">Ctrl+Z</span></div>
+                    <div class="dropdown-item" onclick="doRedo()">Redo <span class="shortcut">Ctrl+Y</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="formatCode()">Format Code <span class="shortcut">Shift+Alt+F</span></div>
+                    <div class="dropdown-item" onclick="toggleComment()">Toggle Comment <span class="shortcut">Ctrl+/</span></div>
+                    <div class="dropdown-item" onclick="duplicateLine()">Duplicate Line <span class="shortcut">Shift+Alt+Down</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="findReplace()">Find & Replace <span class="shortcut">Ctrl+H</span></div>
+                </div>
+            </div>
+            <div class="menu-item">
+                View
+                <div class="dropdown">
+                    <div class="dropdown-item" onclick="toggleExplorer()">Toggle Explorer <span class="shortcut">Ctrl+B</span></div>
+                    <div class="dropdown-item" onclick="toggleConsole()">Toggle Console <span class="shortcut">Ctrl+`</span></div>
+                    <div class="dropdown-item" onclick="openCommandPalette()">Command Palette <span class="shortcut">Ctrl+Shift+P</span></div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="toggleFullPreview()">Full Preview</div>
+                    <div class="dropdown-item" onclick="toggleSnippets()">Snippets <span class="shortcut">Ctrl+J</span></div>
+                </div>
+            </div>
+            <div class="menu-item">
+                Tools
+                <div class="dropdown">
+                    <div class="dropdown-item" onclick="colorPicker()">Color Picker</div>
+                    <div class="dropdown-item" onclick="generateLoremIpsum()">Lorem Ipsum</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="minifyCode()">Minify</div>
+                    <div class="dropdown-item" onclick="formatCode()">Beautify</div>
+                </div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-btn" onclick="toggleConsole()">Console</div>
+            <div class="topbar-btn" onclick="toggleSnippets()">Snippets</div>
+            <div class="topbar-btn run-btn" onclick="runCode()">RUN</div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-bar" id="tabsBar">
+        <div class="tab active" data-tab="welcome" onclick="switchTab('welcome')">Welcome</div>
+        <div class="tab" data-tab="index.html" onclick="switchTab('index.html')">
+            <span style="color:#C64">H</span> index.html
+            <span class="tab-close" onclick="event.stopPropagation();closeTab('index.html')">x</span>
+        </div>
+        <div class="tab" data-tab="style.css" onclick="switchTab('style.css')">
+            <span style="color:#49B">C</span> style.css
+            <span class="tab-close" onclick="event.stopPropagation();closeTab('style.css')">x</span>
+        </div>
+        <div class="tab" data-tab="script.js" onclick="switchTab('script.js')">
+            <span style="color:#A90">J</span> script.js
+            <span class="tab-close" onclick="event.stopPropagation();closeTab('script.js')">x</span>
+        </div>
+        <div class="tab-add" onclick="newFile()" title="New File">+</div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="sidebar-icon active" onclick="toggleExplorer()" title="Explorer">E</div>
+            <div class="sidebar-icon" onclick="findReplace()" title="Search">S</div>
+            <div class="sidebar-icon" onclick="toggleSnippets()" title="Snippets">N</div>
+            <div class="sidebar-icon" onclick="colorPicker()" title="Color">C</div>
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-icon" onclick="openSettings()" title="Settings">*</div>
+        </div>
+
+        <div class="file-explorer" id="fileExplorer">
+            <div class="explorer-header">
+                EXPLORER
+                <div class="explorer-actions">
+                    <span onclick="newFile()" title="New File">+</span>
+                    <span title="Refresh">R</span>
+                </div>
+            </div>
+            <div class="file-tree">
+                <div class="tree-item folder"><span class="icon">></span> my-project</div>
+                <div class="tree-indent">
+                    <div class="tree-item html active" onclick="switchTab('index.html')"><span class="icon">H</span> index.html</div>
+                    <div class="tree-item css" onclick="switchTab('style.css')"><span class="icon">C</span> style.css</div>
+                    <div class="tree-item js" onclick="switchTab('script.js')"><span class="icon">J</span> script.js</div>
+                    <div class="tree-item"><span class="icon">I</span> LOGO.png</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="editor-area">
+            <div class="editor-wrapper">
+                <div class="code-panel" id="codePanel">
+                    <div class="code-panel-header">
+                        <div class="code-panel-tab active" id="codeLangTab">HTML</div>
+                    </div>
+                    <div class="code-editor-container" id="editorContainer">
+                        <div class="welcome-content" id="welcomeView">
+                            <img src="LOGO.png" alt="Logo" onerror="this.style.display='none'">
+                            <h2>Golden Code IDE</h2>
+                            <p>Web development, simplified.</p>
+                            <div class="welcome-grid">
+                                <div class="welcome-btn" onclick="switchTab('index.html')">Open File <kbd>Ctrl+O</kbd></div>
+                                <div class="welcome-btn" onclick="newFile()">New File <kbd>Ctrl+N</kbd></div>
+                                <div class="welcome-btn" onclick="openCommandPalette()">Commands <kbd>Ctrl+Shift+P</kbd></div>
+                                <div class="welcome-btn" onclick="openSettings()">Settings <kbd>Ctrl+,</kbd></div>
+                            </div>
+                        </div>
+
+                        <div id="codeEditArea" style="display:none;flex:1;flex-direction:row;width:100%;">
+                            <div class="line-numbers" id="lineNumbers"></div>
+                            <textarea class="code-editor" id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                            <div class="minimap" id="minimap"><canvas id="minimapCanvas"></canvas></div>
+                        </div>
+
+                        <div class="autocomplete" id="autocomplete"></div>
+                    </div>
+                </div>
+
+                <div class="resizer" id="resizer"></div>
+
+                <div class="preview-panel" id="previewPanel">
+                    <div class="preview-header">
+                        <div class="title"><span class="dot"></span> PREVIEW</div>
+                        <div class="preview-url">localhost:3000/index.html</div>
+                        <div class="preview-actions">
+                            <button class="active" onclick="setPreviewSize('desktop',this)">Full</button>
+                            <button onclick="setPreviewSize('tablet',this)">Tablet</button>
+                            <button onclick="setPreviewSize('mobile',this)">Mobile</button>
+                            <button onclick="runCode()">Refresh</button>
+                            <button onclick="openPreviewExternal()">External</button>
+                        </div>
+                    </div>
+                    <div class="preview-frame-wrap desktop" id="previewWrap">
+                        <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <div class="console-panel" id="consolePanel">
+                <div class="console-header">
+                    <div class="console-tab active">Console</div>
+                    <div class="console-tab">Output</div>
+                    <div class="console-clear" onclick="clearConsole()">Clear</div>
+                </div>
+                <div class="console-body" id="consoleBody">
+                    <div class="console-log success"><span class="time">00:00:00</span>Golden Code IDE ready.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="bottombar">
+        <div class="left">
+            <div class="item">Golden Code</div>
+            <div class="item" id="errorCount">0 errors</div>
+        </div>
+        <div class="right">
+            <div class="item" id="charCount">Ln 1 | Ch 0</div>
+            <div class="item" id="cursorPos">Ln 1, Col 1</div>
+            <div class="item" id="currentLang">HTML</div>
+            <div class="item">UTF-8</div>
+            <div class="item" id="autoSaveInd">Auto-save ON</div>
+        </div>
+    </div>
+
+    <!-- COMMAND PALETTE -->
+    <div class="cmd-overlay" id="commandPalette">
+        <div class="cmd-box">
+            <input type="text" placeholder="Type a command..." id="commandInput" oninput="filterCommands(this.value)">
+            <div class="cmd-list" id="commandList"></div>
+        </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <span class="modal-close" onclick="closeSettings()">x</span>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Font Size</label>
+                    <input type="number" value="13" min="10" max="24" onchange="changeFontSize(this.value)">
+                </div>
+                <div class="setting-group">
+                    <label>Tab Size</label>
+                    <select onchange="changeTabSize(this.value)">
+                        <option value="2" selected>2 spaces</option>
+                        <option value="4">4 spaces</option>
+                    </select>
+                </div>
+                <div class="setting-toggle"><span>Auto Save</span><div class="toggle-sw on" onclick="this.classList.toggle('on');toggleAutoSave()"></div></div>
+                <div class="setting-toggle"><span>Auto Refresh Preview</span><div class="toggle-sw on" onclick="this.classList.toggle('on');toggleLiveReload()"></div></div>
+                <div class="setting-toggle"><span>Particle Effects</span><div class="toggle-sw on" onclick="this.classList.toggle('on');toggleParticles()"></div></div>
+                <div class="setting-toggle"><span>Typing Effects</span><div class="toggle-sw on" onclick="this.classList.toggle('on');toggleTypingFx()"></div></div>
+                <div class="setting-toggle"><span>Line Numbers</span><div class="toggle-sw on" onclick="this.classList.toggle('on');toggleLineNumbers()"></div></div>
+                <div class="setting-toggle"><span>Minimap</span><div class="toggle-sw on" onclick="this.classList.toggle('on');toggleMinimap()"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SNIPPETS -->
+    <div class="snippet-panel" id="snippetPanel">
+        <h4>SNIPPETS</h4>
+        <div class="snippet-item" onclick="insertSnippet('html5')"><div class="snippet-title">HTML5 Boilerplate</div><div class="snippet-desc">Starter template</div></div>
+        <div class="snippet-item" onclick="insertSnippet('flexbox')"><div class="snippet-title">Flexbox Center</div><div class="snippet-desc">CSS centering</div></div>
+        <div class="snippet-item" onclick="insertSnippet('grid')"><div class="snippet-title">CSS Grid</div><div class="snippet-desc">Grid layout</div></div>
+        <div class="snippet-item" onclick="insertSnippet('fetch')"><div class="snippet-title">Fetch API</div><div class="snippet-desc">JS request</div></div>
+        <div class="snippet-item" onclick="insertSnippet('animation')"><div class="snippet-title">CSS Animation</div><div class="snippet-desc">Keyframes</div></div>
+        <div class="snippet-item" onclick="insertSnippet('form')"><div class="snippet-title">Form Template</div><div class="snippet-desc">HTML form</div></div>
+        <div class="snippet-item" onclick="insertSnippet('navbar')"><div class="snippet-title">Navbar</div><div class="snippet-desc">Navigation bar</div></div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+<script>
+const state = {
+    files: {
+        'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Hello Golden Code</h1>
+        <p>Start building your website.</p>
+        <button onclick="handleClick()">Click Me</button>
+        <div class="card-grid">
+            <div class="card">
+                <h3>Fast</h3>
+                <p>Lightning development</p>
+            </div>
+            <div class="card">
+                <h3>Clean</h3>
+                <p>Minimal design</p>
+            </div>
+            <div class="card">
+                <h3>Modern</h3>
+                <p>Latest tech</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"><\/script>
+</body>
+</html>`,
+        'style.css': `* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0a0a0a;
+    color: #FFD700;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    text-align: center;
+    padding: 40px;
+}
+
+h1 {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    color: #FFD700;
+}
+
+p {
+    color: #888;
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 12px 32px;
+    background: #B8960C;
+    border: none;
+    color: #000;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 40px;
+}
+
+button:hover {
+    background: #FFD700;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.card {
+    background: rgba(255, 215, 0, 0.04);
+    border: 1px solid rgba(255, 215, 0, 0.15);
+    padding: 24px;
+}
+
+.card:hover {
+    border-color: #FFD700;
+}
+
+.card h3 {
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+}
+
+.card p {
+    font-size: 0.9rem;
+}`,
+        'script.js': `function handleClick() {
+    const h1 = document.querySelector('h1');
+    h1.textContent = 'You clicked!';
+
+    setTimeout(() => {
+        h1.textContent = 'Hello Golden Code';
+    }, 1500);
+
+    console.log('Button clicked');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, i) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(15px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 150 * (i + 1));
+    });
+});`
+    },
+    activeTab: 'welcome',
+    liveReload: true,
+    autoSave: true,
+    particlesOn: true,
+    typingFxOn: true,
+    lineNumOn: true,
+    minimapOn: true,
+};
+
+const editor = document.getElementById('codeEditor');
+const lineNumbers = document.getElementById('lineNumbers');
+const consoleBody = document.getElementById('consoleBody');
+let acVisible = false, acIndex = 0, refreshTimer = null;
+
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('splash').classList.add('hide');
+        setTimeout(() => document.getElementById('splash').remove(), 400);
+    }, 1600);
+    initParticles();
+    initResizer();
+    initTypingFx();
+    initCursorTrail();
+    initCommands();
+    loadSaved();
+    runCode();
+});
+
+// === TABS ===
+function switchTab(name) {
+    if (state.activeTab && state.activeTab !== 'welcome' && state.files[state.activeTab] !== undefined)
+        state.files[state.activeTab] = editor.value;
+
+    state.activeTab = name;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const el = document.querySelector(`.tab[data-tab="${name}"]`);
+    if (el) el.classList.add('active');
+
+    const wv = document.getElementById('welcomeView');
+    const ce = document.getElementById('codeEditArea');
+
+    if (name === 'welcome') {
+        wv.style.display = 'flex';
+        ce.style.display = 'none';
+    } else {
+        wv.style.display = 'none';
+        ce.style.display = 'flex';
+        editor.value = state.files[name] || '';
+        updateLineNumbers();
+        updateMinimap();
+        const lt = document.getElementById('codeLangTab');
+        const cl = document.getElementById('currentLang');
+        if (name.endsWith('.html')) { lt.textContent = 'HTML'; cl.textContent = 'HTML'; }
+        else if (name.endsWith('.css')) { lt.textContent = 'CSS'; cl.textContent = 'CSS'; }
+        else if (name.endsWith('.js')) { lt.textContent = 'JavaScript'; cl.textContent = 'JS'; }
+    }
+    updateBottomBar();
+}
+
+function closeTab(name) {
+    if (name === 'welcome') return;
+    const el = document.querySelector(`.tab[data-tab="${name}"]`);
+    if (el) el.remove();
+    if (state.activeTab === name) switchTab('welcome');
+}
+
+function newFile() {
+    const name = prompt('File name (e.g. page.html):');
+    if (!name) return;
+    state.files[name] = '';
+    const tabAdd = document.querySelector('.tab-add');
+    const tab = document.createElement('div');
+    tab.className = 'tab';
+    tab.dataset.tab = name;
+    tab.onclick = () => switchTab(name);
+    let lbl = name, col = '#888';
+    if (name.endsWith('.html')) col = '#C64';
+    else if (name.endsWith('.css')) col = '#49B';
+    else if (name.endsWith('.js')) col = '#A90';
+    tab.innerHTML = `<span style="color:${col}">${lbl.split('.').pop().charAt(0).toUpperCase()}</span> ${name} <span class="tab-close" onclick="event.stopPropagation();closeTab('${name}')">x</span>`;
+    tabAdd.parentNode.insertBefore(tab, tabAdd);
+    switchTab(name);
+    showToast(`Created ${name}`, 'gold');
+}
+
+// === EDITOR ===
+editor.addEventListener('input', () => {
+    if (state.activeTab && state.activeTab !== 'welcome')
+        state.files[state.activeTab] = editor.value;
+    updateLineNumbers();
+    updateMinimap();
+    updateBottomBar();
+    if (state.liveReload) { clearTimeout(refreshTimer); refreshTimer = setTimeout(runCode, 400); }
+    if (state.typingFxOn) spawnTypingParticle();
+    checkAutoComplete();
+});
+
+editor.addEventListener('scroll', () => { lineNumbers.scrollTop = editor.scrollTop; });
+editor.addEventListener('click', () => { updateBottomBar(); hideAC(); });
+
+editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && !e.shiftKey && !acVisible) {
+        e.preventDefault();
+        const s = editor.selectionStart, en = editor.selectionEnd;
+        editor.value = editor.value.substring(0, s) + '  ' + editor.value.substring(en);
+        editor.selectionStart = editor.selectionEnd = s + 2;
+        editor.dispatchEvent(new Event('input'));
+        return;
+    }
+    const pairs = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`', '<': '>' };
+    if (pairs[e.key]) {
+        e.preventDefault();
+        const s = editor.selectionStart, en = editor.selectionEnd, sel = editor.value.substring(s, en);
+        editor.value = editor.value.substring(0, s) + e.key + sel + pairs[e.key] + editor.value.substring(en);
+        editor.selectionStart = s + 1; editor.selectionEnd = s + 1 + sel.length;
+        editor.dispatchEvent(new Event('input'));
+        return;
+    }
+    if (e.key === 'Enter' && !acVisible) {
+        e.preventDefault();
+        const s = editor.selectionStart, before = editor.value.substring(0, s);
+        const curLine = before.split('\n').pop(), indent = curLine.match(/^\s*/)[0];
+        const last = before.trim().slice(-1);
+        let extra = '';
+        if (last === '{' || last === '(' || last === '>') extra = '  ';
+        editor.value = editor.value.substring(0, s) + '\n' + indent + extra + editor.value.substring(editor.selectionEnd);
+        editor.selectionStart = editor.selectionEnd = s + 1 + indent.length + extra.length;
+        editor.dispatchEvent(new Event('input'));
+        return;
+    }
+    if (e.key === 'Escape') hideAC();
+    if (acVisible) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); navAC(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); navAC(-1); return; }
+        if (e.key === 'Enter' || e.key === 'Tab') {
+            const sel = document.querySelector('.autocomplete-item.selected');
+            if (sel) { e.preventDefault(); selectAC(sel.dataset.value); return; }
+        }
+    }
+});
+
+function updateLineNumbers() {
+    const lines = editor.value.split('\n').length;
+    const cur = editor.value.substring(0, editor.selectionStart).split('\n').length;
+    let h = '';
+    for (let i = 1; i <= lines; i++) h += `<div class="${i === cur ? 'active-line' : ''}">${i}</div>`;
+    lineNumbers.innerHTML = h;
+}
+
+// === RUN ===
+function runCode() {
+    const html = state.files['index.html'] || '';
+    const css = state.files['style.css'] || '';
+    const js = state.files['script.js'] || '';
+    const full = html
+        .replace(/<link\s+rel="stylesheet"\s+href="style\.css"\s*\/?>/gi, `<style>${css}</style>`)
+        .replace(/<script\s+src="script\.js"\s*><\/script>/gi, `<script>${js}<\/script>`);
+    const frame = document.getElementById('previewFrame');
+    frame.src = URL.createObjectURL(new Blob([full], { type: 'text/html' }));
+    addLog('Preview refreshed', 'success');
+}
+
+function setPreviewSize(s, btn) {
+    document.querySelectorAll('.preview-actions button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('previewWrap').className = 'preview-frame-wrap ' + s;
+}
+
+// === RESIZER ===
+function initResizer() {
+    const r = document.getElementById('resizer');
+    let resizing = false;
+    r.addEventListener('mousedown', () => { resizing = true; r.classList.add('active'); document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none'; });
+    document.addEventListener('mousemove', (e) => {
+        if (!resizing) return;
+        const c = document.querySelector('.editor-wrapper'), rect = c.getBoundingClientRect();
+        const pct = ((e.clientX - rect.left) / rect.width) * 100;
+        if (pct > 20 && pct < 80) {
+            document.getElementById('codePanel').style.flex = 'none';
+            document.getElementById('codePanel').style.width = pct + '%';
+            document.getElementById('previewPanel').style.flex = '1';
+        }
+    });
+    document.addEventListener('mouseup', () => { resizing = false; r.classList.remove('active'); document.body.style.cursor = ''; document.body.style.userSelect = ''; });
+}
+
+function updateBottomBar() {
+    const t = editor.value, lines = t.split('\n').length, chars = t.length;
+    document.getElementById('charCount').textContent = `Ln ${lines} | Ch ${chars}`;
+    const pos = editor.selectionStart, before = t.substring(0, pos);
+    const ln = before.split('\n').length, col = pos - before.lastIndexOf('\n');
+    document.getElementById('cursorPos').textContent = `Ln ${ln}, Col ${col}`;
+}
+
+// === CONSOLE ===
+function toggleConsole() { document.getElementById('consolePanel').classList.toggle('open'); }
+function addLog(msg, type = 'info') {
+    const d = document.createElement('div');
+    d.className = `console-log ${type}`;
+    d.innerHTML = `<span class="time">${new Date().toLocaleTimeString()}</span>${msg}`;
+    consoleBody.appendChild(d);
+    consoleBody.scrollTop = consoleBody.scrollHeight;
+}
+function clearConsole() { consoleBody.innerHTML = ''; addLog('Cleared', 'info'); }
+
+function toggleExplorer() { document.getElementById('fileExplorer').classList.toggle('collapsed'); }
+
+// === AUTOCOMPLETE ===
+const htmlTags = ['div','span','p','h1','h2','h3','h4','h5','h6','a','img','button','input','form','section','header','footer','nav','main','article','aside','ul','ol','li','table','tr','td','th','textarea','select','option','label','canvas','video','audio','iframe'];
+const cssProps = ['display','flex','grid','margin','padding','width','height','background','color','border','border-radius','font-size','font-weight','text-align','position','top','left','right','bottom','z-index','opacity','transform','transition','animation','overflow','cursor','gap','justify-content','align-items','flex-direction'];
+const jsFuncs = ['document.querySelector','document.querySelectorAll','document.getElementById','addEventListener','console.log','setTimeout','setInterval','fetch','JSON.parse','JSON.stringify','Math.random','Math.floor','Array.from','Object.keys','forEach','map','filter','reduce'];
+
+function checkAutoComplete() {
+    const pos = editor.selectionStart, text = editor.value.substring(0, pos);
+    const m = text.match(/[\w\-\.]+$/);
+    if (!m || m[0].length < 2) { hideAC(); return; }
+    const w = m[0].toLowerCase();
+    let sug = [];
+    const f = state.activeTab;
+    if (f && f.endsWith('.html')) sug = htmlTags.filter(t => t.startsWith(w)).map(t => ({ label: t, type: 'tag', detail: 'HTML' }));
+    else if (f && f.endsWith('.css')) sug = cssProps.filter(p => p.startsWith(w)).map(p => ({ label: p, type: 'prop', detail: 'CSS' }));
+    else if (f && f.endsWith('.js')) sug = jsFuncs.filter(fn => fn.toLowerCase().includes(w)).map(fn => ({ label: fn, type: 'func', detail: 'JS' }));
+    if (!sug.length) { hideAC(); return; }
+    showAC(sug);
+}
+
+function showAC(sug) {
+    const ac = document.getElementById('autocomplete');
+    ac.innerHTML = ''; acIndex = 0;
+    sug.slice(0, 8).forEach((s, i) => {
+        const d = document.createElement('div');
+        d.className = `autocomplete-item ${i === 0 ? 'selected' : ''}`;
+        d.dataset.value = s.label;
+        d.innerHTML = `<span class="badge ${s.type}">${s.type}</span><span class="label">${s.label}</span><span class="detail">${s.detail}</span>`;
+        d.onclick = () => selectAC(s.label);
+        ac.appendChild(d);
+    });
+    const r = editor.getBoundingClientRect();
+    ac.style.left = (r.left + 50) + 'px';
+    ac.style.top = (r.top + 26) + 'px';
+    ac.style.display = 'block';
+    acVisible = true;
+}
+
+function hideAC() { document.getElementById('autocomplete').style.display = 'none'; acVisible = false; }
+
+function navAC(dir) {
+    const items = document.querySelectorAll('.autocomplete-item');
+    if (!items.length) return;
+    items[acIndex].classList.remove('selected');
+    acIndex = (acIndex + dir + items.length) % items.length;
+    items[acIndex].classList.add('selected');
+    items[acIndex].scrollIntoView({ block: 'nearest' });
+}
+
+function selectAC(val) {
+    const pos = editor.selectionStart, text = editor.value.substring(0, pos), m = text.match(/[\w\-\.]+$/);
+    if (m) {
+        const s = pos - m[0].length;
+        editor.value = editor.value.substring(0, s) + val + editor.value.substring(pos);
+        editor.selectionStart = editor.selectionEnd = s + val.length;
+        editor.dispatchEvent(new Event('input'));
+    }
+    hideAC(); editor.focus();
+}
+
+// === PARTICLES ===
+function initParticles() {
+    const canvas = document.getElementById('particles-canvas'), ctx = canvas.getContext('2d');
+    let particles = [], mouse = { x: -999, y: -999 }, w, h;
+    function resize() { w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    for (let i = 0; i < 45; i++) particles.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, size: Math.random() * 1.8 + 0.4, opacity: Math.random() * 0.3 + 0.05 });
+
+    (function draw() {
+        ctx.clearRect(0, 0, w, h);
+        if (!state.particlesOn) { requestAnimationFrame(draw); return; }
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+            const dx = mouse.x - p.x, dy = mouse.y - p.y, dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 180) { const f = (180 - dist) / 180; p.x += dx * f * 0.012; p.y += dy * f * 0.012; }
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(184,150,12,${p.opacity})`; ctx.fill();
+        });
+        for (let i = 0; i < particles.length; i++) for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 100) { ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.strokeStyle = `rgba(184,150,12,${0.04 * (1 - d / 100)})`; ctx.lineWidth = 0.4; ctx.stroke(); }
+        }
+        requestAnimationFrame(draw);
+    })();
+}
+
+// === TYPING FX ===
+let typingParts = [];
+function initTypingFx() {
+    const canvas = document.getElementById('typing-fx-canvas'), ctx = canvas.getContext('2d');
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    (function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = typingParts.length - 1; i >= 0; i--) {
+            const p = typingParts[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life -= 0.025; p.size *= 0.97;
+            if (p.life <= 0) { typingParts.splice(i, 1); continue; }
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${p.life})`; ctx.fill();
+        }
+        requestAnimationFrame(draw);
+    })();
+}
+
+function spawnTypingParticle() {
+    if (!state.typingFxOn) return;
+    const r = editor.getBoundingClientRect(), text = editor.value.substring(0, editor.selectionStart);
+    const lines = text.split('\n'), ln = lines.length - 1, col = lines[lines.length - 1].length;
+    const x = r.left + 50 + col * 7.8, y = r.top + ln * 20.8 - editor.scrollTop + 10;
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    const cols = [{ r: 184, g: 150, b: 12 }, { r: 200, g: 180, b: 50 }, { r: 140, g: 120, b: 10 }];
+    for (let i = 0; i < 3; i++) {
+        const c = cols[Math.floor(Math.random() * cols.length)];
+        typingParts.push({ x: x + (Math.random() - 0.5) * 4, y: y + (Math.random() - 0.5) * 4, vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 3 - 1.5, size: Math.random() * 2.2 + 0.6, life: 1, r: c.r, g: c.g, b: c.b });
+    }
+}
+
+// === CURSOR TRAIL ===
+function initCursorTrail() {
+    const dots = [document.getElementById('cd0'), document.getElementById('cd1'), document.getElementById('cd2')];
+    let pos = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+    document.addEventListener('mousemove', e => { pos[0] = { x: e.clientX, y: e.clientY }; });
+    (function upd() {
+        for (let i = 1; i < pos.length; i++) { pos[i].x += (pos[i - 1].x - pos[i].x) * 0.35; pos[i].y += (pos[i - 1].y - pos[i].y) * 0.35; }
+        dots.forEach((d, i) => { d.style.left = pos[i].x + 'px'; d.style.top = pos[i].y + 'px'; d.style.opacity = 0.3 - i * 0.1; d.style.width = (4 - i) + 'px'; d.style.height = (4 - i) + 'px'; });
+        requestAnimationFrame(upd);
+    })();
+}
+
+// === MINIMAP ===
+function updateMinimap() {
+    if (!state.minimapOn) return;
+    const canvas = document.getElementById('minimapCanvas'), ctx = canvas.getContext('2d'), c = document.getElementById('minimap');
+    canvas.width = c.clientWidth; canvas.height = c.clientHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const lines = editor.value.split('\n'), lh = 2;
+    lines.slice(0, Math.floor(canvas.height / lh)).forEach((line, i) => {
+        const w = Math.min(line.length * 0.5, canvas.width - 3);
+        if (w > 0) { ctx.fillStyle = 'rgba(184,150,12,0.1)'; ctx.fillRect(2, i * lh, w, lh - 0.5); }
+    });
+}
+
+// === COMMAND PALETTE ===
+const commands = [
+    { label: 'New File', action: newFile, keys: 'Ctrl+N' },
+    { label: 'Save File', action: saveFile, keys: 'Ctrl+S' },
+    { label: 'Run Preview', action: runCode, keys: 'F5' },
+    { label: 'Format Code', action: formatCode, keys: 'Shift+Alt+F' },
+    { label: 'Toggle Explorer', action: toggleExplorer, keys: 'Ctrl+B' },
+    { label: 'Toggle Console', action: toggleConsole, keys: 'Ctrl+`' },
+    { label: 'Settings', action: openSettings, keys: 'Ctrl+,' },
+    { label: 'Snippets', action: toggleSnippets, keys: 'Ctrl+J' },
+    { label: 'Color Picker', action: colorPicker, keys: '' },
+    { label: 'Export Project', action: exportProject, keys: '' },
+    { label: 'Lorem Ipsum', action: generateLoremIpsum, keys: '' },
+    { label: 'Minify', action: minifyCode, keys: '' },
+];
+
+function initCommands() { renderCmds(commands); }
+
+function renderCmds(cmds) {
+    const list = document.getElementById('commandList');
+    list.innerHTML = '';
+    cmds.forEach(cmd => {
+        const d = document.createElement('div');
+        d.className = 'cmd-item';
+        d.innerHTML = `${cmd.label}<span class="keys"><kbd>${cmd.keys}</kbd></span>`;
+        d.onclick = () => { closeCmdPalette(); cmd.action(); };
+        list.appendChild(d);
+    });
+}
+
+function openCommandPalette() { document.getElementById('commandPalette').classList.add('show'); document.getElementById('commandInput').value = ''; document.getElementById('commandInput').focus(); renderCmds(commands); }
+function closeCmdPalette() { document.getElementById('commandPalette').classList.remove('show'); }
+function filterCommands(q) { renderCmds(commands.filter(c => c.label.toLowerCase().includes(q.toLowerCase()))); }
+document.getElementById('commandPalette').addEventListener('click', e => { if (e.target === document.getElementById('commandPalette')) closeCmdPalette(); });
+
+// === SNIPPETS ===
+const snippets = {
+    html5: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Document</title>\n</head>\n<body>\n  \n</body>\n</html>`,
+    flexbox: `display: flex;\njustify-content: center;\nalign-items: center;`,
+    grid: `display: grid;\ngrid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\ngap: 20px;`,
+    fetch: `fetch('https://api.example.com/data')\n  .then(res => res.json())\n  .then(data => console.log(data))\n  .catch(err => console.error(err));`,
+    animation: `@keyframes fadeIn {\n  from { opacity: 0; transform: translateY(15px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.animated {\n  animation: fadeIn 0.4s ease forwards;\n}`,
+    form: `<form action="#" method="POST">\n  <label for="name">Name:</label>\n  <input type="text" id="name" required>\n  <label for="email">Email:</label>\n  <input type="email" id="email" required>\n  <button type="submit">Submit</button>\n</form>`,
+    navbar: `<nav>\n  <div class="logo">Brand</div>\n  <ul>\n    <li><a href="#">Home</a></li>\n    <li><a href="#">About</a></li>\n    <li><a href="#">Contact</a></li>\n  </ul>\n</nav>`
+};
+
+function insertSnippet(name) {
+    if (!state.files[state.activeTab]) return;
+    const pos = editor.selectionStart, s = snippets[name] || '';
+    editor.value = editor.value.substring(0, pos) + s + editor.value.substring(editor.selectionEnd);
+    editor.selectionStart = editor.selectionEnd = pos + s.length;
+    editor.dispatchEvent(new Event('input')); editor.focus();
+    showToast(`Snippet "${name}" inserted`, 'gold');
+    toggleSnippets();
+}
+
+function toggleSnippets() { document.getElementById('snippetPanel').classList.toggle('show'); }
+
+// === SETTINGS ===
+function openSettings() { document.getElementById('settingsModal').classList.add('show'); }
+function closeSettings() { document.getElementById('settingsModal').classList.remove('show'); }
+document.getElementById('settingsModal').addEventListener('click', e => { if (e.target === document.getElementById('settingsModal')) closeSettings(); });
+function changeFontSize(v) { editor.style.fontSize = v + 'px'; }
+function changeTabSize(v) { editor.style.tabSize = v; }
+function toggleAutoSave() { state.autoSave = !state.autoSave; document.getElementById('autoSaveInd').textContent = state.autoSave ? 'Auto-save ON' : 'Auto-save OFF'; }
+function toggleLiveReload() { state.liveReload = !state.liveReload; showToast(state.liveReload ? 'Live reload ON' : 'Live reload OFF', 'gold'); }
+function toggleParticles() { state.particlesOn = !state.particlesOn; }
+function toggleTypingFx() { state.typingFxOn = !state.typingFxOn; }
+function toggleLineNumbers() { state.lineNumOn = !state.lineNumOn; lineNumbers.style.display = state.lineNumOn ? 'block' : 'none'; }
+function toggleMinimap() { state.minimapOn = !state.minimapOn; document.getElementById('minimap').style.display = state.minimapOn ? 'block' : 'none'; }
+
+// === TOAST ===
+function showToast(msg, type = '') {
+    const c = document.getElementById('toastContainer'), t = document.createElement('div');
+    t.className = `toast ${type}`; t.textContent = msg; c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(40px)'; t.style.transition = 'all 0.25s'; setTimeout(() => t.remove(), 250); }, 2500);
+}
+
+// === FILE OPS ===
+function saveFile() {
+    if (state.activeTab && state.activeTab !== 'welcome') {
+        state.files[state.activeTab] = editor.value;
+        localStorage.setItem('gc_files', JSON.stringify(state.files));
+        showToast(`${state.activeTab} saved`, 'ok');
+    }
+}
+
+function saveAs() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([editor.value], { type: 'text/plain' }));
+    a.download = state.activeTab || 'file.txt'; a.click();
+    showToast('File downloaded', 'ok');
+}
+
+function openFileDialog() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.html,.css,.js,.txt,.json';
+    inp.onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            state.files[f.name] = ev.target.result;
+            const tabAdd = document.querySelector('.tab-add'), tab = document.createElement('div');
+            tab.className = 'tab'; tab.dataset.tab = f.name; tab.onclick = () => switchTab(f.name);
+            let col = '#888';
+            if (f.name.endsWith('.html')) col = '#C64';
+            else if (f.name.endsWith('.css')) col = '#49B';
+            else if (f.name.endsWith('.js')) col = '#A90';
+            tab.innerHTML = `<span style="color:${col}">${f.name.split('.').pop().charAt(0).toUpperCase()}</span> ${f.name} <span class="tab-close" onclick="event.stopPropagation();closeTab('${f.name}')">x</span>`;
+            tabAdd.parentNode.insertBefore(tab, tabAdd);
+            switchTab(f.name); showToast(`Opened ${f.name}`, 'gold');
+        };
+        reader.readAsText(f);
+    };
+    inp.click();
+}
+
+function exportProject() {
+    let all = '';
+    Object.entries(state.files).forEach(([n, c]) => { all += `===== ${n} =====\n${c}\n\n`; });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([all], { type: 'text/plain' }));
+    a.download = 'project.txt'; a.click();
+    showToast('Project exported', 'ok');
+}
+
+// === CODE OPS ===
+function formatCode() {
+    let code = editor.value, indent = 0;
+    const lines = code.split('\n');
+    const out = lines.map(line => {
+        line = line.trim();
+        if (line.match(/^<\//) || line === '}' || line === ');') indent = Math.max(0, indent - 1);
+        const r = '  '.repeat(indent) + line;
+        if (line.match(/<[^\/!][^>]*[^\/]>$/) || line.endsWith('{')) indent++;
+        return r;
+    }).join('\n');
+    editor.value = out; editor.dispatchEvent(new Event('input'));
+    showToast('Code formatted', 'gold');
+}
+
+function toggleComment() {
+    const s = editor.selectionStart, text = editor.value;
+    const ls = text.lastIndexOf('\n', s - 1) + 1, le = text.indexOf('\n', s);
+    const line = text.substring(ls, le === -1 ? text.length : le);
+    let nl;
+    const f = state.activeTab;
+    if (f && f.endsWith('.html')) nl = line.trim().startsWith('<!--') ? line.replace('<!-- ', '').replace(' -->', '') : '<!-- ' + line + ' -->';
+    else if (f && f.endsWith('.css')) nl = line.trim().startsWith('/*') ? line.replace('/* ', '').replace(' */', '') : '/* ' + line + ' */';
+    else nl = line.trim().startsWith('//') ? line.replace(/\/\/ ?/, '') : '// ' + line;
+    editor.value = text.substring(0, ls) + nl + text.substring(le === -1 ? text.length : le);
+    editor.dispatchEvent(new Event('input'));
+}
+
+function duplicateLine() {
+    const s = editor.selectionStart, text = editor.value;
+    const ls = text.lastIndexOf('\n', s - 1) + 1, le = text.indexOf('\n', s);
+    const line = text.substring(ls, le === -1 ? text.length : le);
+    editor.value = text.substring(0, le === -1 ? text.length : le) + '\n' + line + text.substring(le === -1 ? text.length : le);
+    editor.dispatchEvent(new Event('input'));
+}
+
+function findReplace() {
+    const f = prompt('Find:'); if (!f) return;
+    const r = prompt('Replace with:'); if (r === null) return;
+    editor.value = editor.value.split(f).join(r);
+    editor.dispatchEvent(new Event('input'));
+    showToast('Replaced all', 'gold');
+}
+
+function colorPicker() {
+    const inp = document.createElement('input'); inp.type = 'color'; inp.value = '#FFD700';
+    inp.onchange = () => {
+        const pos = editor.selectionStart;
+        editor.value = editor.value.substring(0, pos) + inp.value + editor.value.substring(editor.selectionEnd);
+        editor.selectionStart = editor.selectionEnd = pos + inp.value.length;
+        editor.dispatchEvent(new Event('input')); editor.focus();
+    };
+    inp.click();
+}
+
+function generateLoremIpsum() {
+    const l = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
+    const pos = editor.selectionStart;
+    editor.value = editor.value.substring(0, pos) + l + editor.value.substring(editor.selectionEnd);
+    editor.selectionStart = editor.selectionEnd = pos + l.length;
+    editor.dispatchEvent(new Event('input')); editor.focus();
+    showToast('Lorem Ipsum inserted', 'gold');
+}
+
+function minifyCode() {
+    editor.value = editor.value.replace(/\s+/g, ' ').replace(/\s*([{}:;,>+~])\s*/g, '$1').trim();
+    editor.dispatchEvent(new Event('input'));
+    showToast('Code minified', 'gold');
+}
+
+function doUndo() { document.execCommand('undo'); }
+function doRedo() { document.execCommand('redo'); }
+
+function openPreviewExternal() {
+    const html = state.files['index.html'] || '', css = state.files['style.css'] || '', js = state.files['script.js'] || '';
+    const full = html.replace(/<link\s+rel="stylesheet"\s+href="style\.css"\s*\/?>/gi, `<style>${css}</style>`).replace(/<script\s+src="script\.js"\s*><\/script>/gi, `<script>${js}<\/script>`);
+    window.open(URL.createObjectURL(new Blob([full], { type: 'text/html' })), '_blank');
+}
+
+function toggleFullPreview() {
+    const cp = document.getElementById('codePanel'), r = document.getElementById('resizer');
+    if (cp.style.display === 'none') { cp.style.display = 'flex'; r.style.display = 'block'; }
+    else { cp.style.display = 'none'; r.style.display = 'none'; }
+}
+
+// === KEYS ===
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveFile(); }
+    if (e.ctrlKey && e.key === 'n') { e.preventDefault(); newFile(); }
+    if (e.ctrlKey && e.key === 'o') { e.preventDefault(); openFileDialog(); }
+    if (e.ctrlKey && e.key === 'b') { e.preventDefault(); toggleExplorer(); }
+    if (e.ctrlKey && e.key === '`') { e.preventDefault(); toggleConsole(); }
+    if (e.ctrlKey && e.shiftKey && e.key === 'P') { e.preventDefault(); openCommandPalette(); }
+    if (e.ctrlKey && e.key === 'j') { e.preventDefault(); toggleSnippets(); }
+    if (e.ctrlKey && e.key === '/') { e.preventDefault(); toggleComment(); }
+    if (e.shiftKey && e.altKey && e.key === 'F') { e.preventDefault(); formatCode(); }
+    if (e.ctrlKey && e.key === 'h') { e.preventDefault(); findReplace(); }
+    if (e.key === 'F5') { e.preventDefault(); runCode(); }
+    if (e.ctrlKey && e.shiftKey && e.key === 'S') { e.preventDefault(); saveAs(); }
+    if (e.ctrlKey && e.key === ',') { e.preventDefault(); openSettings(); }
+    if (e.key === 'Escape') { closeCmdPalette(); closeSettings(); }
+});
+
+// === AUTO SAVE ===
+setInterval(() => {
+    if (state.autoSave && state.activeTab && state.activeTab !== 'welcome') {
+        state.files[state.activeTab] = editor.value;
+        localStorage.setItem('gc_files', JSON.stringify(state.files));
+    }
+}, 5000);
+
+function loadSaved() {
+    const s = localStorage.getItem('gc_files');
+    if (s) try { Object.assign(state.files, JSON.parse(s)); } catch (e) {}
+}
+</script>
+</body>
+</html>
